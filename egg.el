@@ -297,7 +297,7 @@
 		(setq p (next-single-property-change b 'egg-face nil e))
 		(when (< b p)
 		  (goto-char b)
-		  (remove-text-properties 0 (- p b) '(face))
+		  (remove-text-properties b p '(face))
 		  (setq b p))))))))
     (set-buffer org-buffer)
     (goto-char org-point)))

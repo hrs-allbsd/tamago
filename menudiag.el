@@ -1,4 +1,4 @@
-;;; menudiag.el --- Minibuffer Menu System
+;;; menudiag.el --- Minibuffer Menu System -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999, 2000 Free Software Foundation, Inc
 

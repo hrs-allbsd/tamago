@@ -1,3 +1,5 @@
+;;; its/greek.el --- Greek Input -*- lexical-binding: nil; -*-
+
 (eval-when-compile
   (require 'its)
   (require 'cl))

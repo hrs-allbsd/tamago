@@ -1,4 +1,4 @@
-;;; egg.el --- EGG Input Method Architecture
+;;; egg.el --- EGG Input Method Architecture -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999, 2000 Free Software Foundation, Inc
 

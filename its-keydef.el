@@ -35,7 +35,7 @@
 
 
 (eval-when-compile
-  (require 'cl))
+  (require 'cl-lib))
 
 (defvar its-zhuyin nil)
 (make-variable-buffer-local 'its-zhuyin)

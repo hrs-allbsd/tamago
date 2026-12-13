@@ -34,7 +34,7 @@
   "Version number for this version of Tamago.")
 
 (eval-when-compile
-  (require 'cl))
+  (require 'cl-lib))
 
 (require 'egg-edep)
 
@@ -357,7 +357,7 @@
 	  (setq ocolumn (current-column))
 	  (funcall auto-fill-function)))))
 
-(eval-when (eval load)
+(cl-eval-when (eval load)
   (require 'its)
   (require 'menudiag)
   (require 'egg-mlh)

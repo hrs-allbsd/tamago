@@ -31,9 +31,9 @@
 
 (eval-when-compile
   (require 'its)
-  (require 'cl))
+  (require 'cl-lib))
 
-(eval-when (compile)
+(cl-eval-when (compile)
   (defconst its-compaction-enable t))
 
 (defgroup jikana nil

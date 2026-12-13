@@ -30,9 +30,9 @@
 
 (eval-when-compile
   (require 'its)
-  (require 'cl))
+  (require 'cl-lib))
 
-(eval-when (compile)
+(cl-eval-when (compile)
   (defconst its-compaction-enable t))
 
 (defvar its-han-kata-enable-double-n nil "*Enable \"nn\" input for \"ン\" ")

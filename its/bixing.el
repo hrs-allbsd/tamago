@@ -33,7 +33,7 @@
 
 (eval-when-compile
   (require 'its)
-  (require 'cl))
+  (require 'cl-lib))
 
 (defvar its-qianma-enable-quanjioao-alphabet
   (if (boundp 'its-enable-fullwidth-alphabet)

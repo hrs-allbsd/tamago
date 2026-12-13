@@ -182,7 +182,9 @@ mode, if non-NIL."
 	((null (integerp n)) (setq n 1)))
   (nth (1+ n) (nth (car backend) (cdr backend))))
 
-(defmacro egg-bunsetsu-info () ''intangible)
+(defmacro egg-bunsetsu-info ()
+  "Return the property used to store conversion clause information."
+  ''egg-bunsetsu)
 
 (defsubst egg-get-bunsetsu-info (p &optional object)
   (get-text-property p (egg-bunsetsu-info) object))
@@ -638,6 +640,7 @@ mode, if non-NIL."
     (add-text-properties 0 len
 			 (list 'read-only          t
 			       (egg-bunsetsu-info) bunsetsu
+			       'intangible         bunsetsu
 			       'egg-backend        backend
 			       'egg-lang           language
 			       'egg-bunsetsu-last  last

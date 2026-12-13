@@ -324,6 +324,7 @@ This variable override `its-delete-by-keystroke'."
       (set-text-properties 0 1 (list 'read-only          t
 				     'invisible          'egg
 				     'intangible         'its-part-2
+				     'its-part           'its-part-2
 				     'its-cursor         cursor
 				     'point-entered      'egg-enter/leave-fence
 				     'point-left         'egg-enter/leave-fence
@@ -347,12 +348,14 @@ This variable override `its-delete-by-keystroke'."
 ;;  |SYL SYL ^ SYL|
 ;;   ^^^ ^^^   ^^^------ SYL Property
 ;;  <-------><---->
-;; intangible intangible
+;; its-part  its-part
+;; intangible also provides the legacy cursor barriers.
 ;;     1       2
 ;;
 (defun its-setup-fence-mode ()
-  (let ((open-props '(its-start t intangible its-part-1))
-	(close-props '(rear-nonsticky t its-end t intangible its-part-2))
+  (let ((open-props '(its-start t intangible its-part-1 its-part its-part-1))
+	(close-props '(rear-nonsticky t its-end t intangible its-part-2
+			   its-part its-part-2))
 	(p (point)) p1)
     (if (or (null (stringp its-fence-open)) (zerop (length its-fence-open))
 	    (null (stringp its-fence-continue)) (zerop (length its-fence-continue))
@@ -385,7 +388,7 @@ This variable override `its-delete-by-keystroke'."
 	p)
     (its-setup-fence-mode)
     (setq p (point))
-    (put-text-property 0 (length str) 'intangible 'its-part-1 str)
+    (its-put-part 0 (length str) 'its-part-1 str)
     (insert str)
     (if set-prop
 	(progn
@@ -575,7 +578,8 @@ This variable override `its-delete-by-keystroke'."
 			       'its-syl newsyl
 			       'egg-lang its-current-language
 			       'read-only t
-			       'intangible 'its-part-1)
+			       'intangible 'its-part-1
+			       'its-part 'its-part-1)
 			 output)
     (if face
 	(egg-set-face 0 (length output) face output))
@@ -886,12 +890,18 @@ Return last state."
 		t))
 
 ;;;
+(defun its-put-part (beg end part &optional object)
+  "Store ITS PART between BEG and END in OBJECT.
+Keep the legacy cursor barrier in `intangible', but store input state
+separately: other modes may remove or replace `intangible'."
+  (add-text-properties beg end (list 'its-part part 'intangible part) object))
+
 (defun its-set-part-1 (beg end)
   (let ((inhibit-point-motion-hooks t)
 	(str (buffer-substring beg end)))
     (goto-char beg)
     (delete-region beg end)
-    (put-text-property 0 (- end beg) 'intangible 'its-part-1 str)
+    (its-put-part 0 (- end beg) 'its-part-1 str)
     (insert str)))
 
 (defun its-set-part-2 (beg end)
@@ -899,7 +909,7 @@ Return last state."
 	(str (buffer-substring beg end)))
     (goto-char beg)
     (delete-region beg end)
-    (put-text-property 0 (- end beg) 'intangible 'its-part-2 str)
+    (its-put-part 0 (- end beg) 'its-part-2 str)
     (insert str)))
 
 (defun its-search-beginning ()
@@ -1163,7 +1173,7 @@ Return last state."
     (setq source (buffer-substring start end)
 	  no-prop-source (buffer-substring-no-properties start end)
 	  len (length source))
-    (remove-text-properties 0 len '(intangible nil) source)
+    (remove-text-properties 0 len '(intangible nil its-part nil) source)
     (egg-separate-languages source (get-text-property (1- start) 'egg-lang))
     (setq i 0)
     (while (< i len)
@@ -1193,9 +1203,11 @@ Return last state."
     (delete-region start end)
     (if yank-before
 	(progn
-	  (add-text-properties 0 len '(read-only t intangible its-part-1) source)
+	  (add-text-properties 0 len '(read-only t intangible its-part-1
+				    its-part its-part-1) source)
 	  (insert source))
-      (add-text-properties 0 len '(read-only t intangible its-part-2) source)
+      (add-text-properties 0 len '(read-only t intangible its-part-2
+				its-part its-part-2) source)
       (insert source)
       (set-marker (mark-marker) (point) (current-buffer))
       (goto-char start))
@@ -1269,7 +1281,7 @@ Return last state."
       (its-kick-convert-region n))))
 
 (defun its-in-fence-p ()
-  (and (eq (get-text-property (point) 'intangible) 'its-part-2)
+  (and (eq (get-text-property (point) 'its-part) 'its-part-2)
        (get-text-property (point) 'read-only)))
 
 (defvar its-translation-result "" "")
@@ -1520,7 +1532,7 @@ Return last state."
 		 (len (length old-str))
 		 (p 0)
 		 (new-str ""))
-	    (put-text-property 0 len 'intangible 'its-part-1 old-str)
+	    (its-put-part 0 len 'its-part-1 old-str)
 	    (while (< p len)
 	      (let* ((prop (text-properties-at p old-str))
 		     (cmp (memq 'composition prop))

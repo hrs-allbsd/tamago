@@ -712,11 +712,22 @@ mode, if non-NIL."
 	  n (1- n)))
   p)
 
+(defun egg-bunsetsu-start-point (p)
+  "Return the start of the conversion clause containing P."
+  (if (and (egg-get-bunsetsu-info p)
+           (> p (point-min))
+           (eq (egg-get-bunsetsu-info p)
+               (egg-get-bunsetsu-info (1- p))))
+      (egg-previous-bunsetsu-point p)
+    p))
+
 (defun egg-get-previous-bunsetsu (p)
+  (setq p (egg-bunsetsu-start-point p))
   (and (null (egg-get-bunsetsu-last (1- p)))
        (egg-get-bunsetsu-info (1- p))))
 
 (defun egg-get-previous-major-bunsetsu (p)
+  (setq p (egg-bunsetsu-start-point p))
   (let ((prev (egg-get-previous-bunsetsu p))
 	bunsetsu)
     (while prev
@@ -826,6 +837,7 @@ mode, if non-NIL."
 	 (eq (egg-get-next-bunsetsu (point)) (car next-b)))))
 
 (defun egg-insert-new-bunsetsu (b tail new-b)
+  (goto-char (egg-bunsetsu-start-point (point)))
   (let* ((backend (egg-get-backend (point)))
 	 (start (egg-previous-bunsetsu-point (point) (length (cadr new-b))))
 	 (end (egg-next-bunsetsu-point (point) (+ (length b) (length tail))))
@@ -1070,12 +1082,13 @@ mode, if non-NIL."
 	 (backend (egg-get-backend (point)))
 	 (source (funcall func (egg-get-bunsetsu-info (point))))
 	 (reconv-backend (egg-get-reconvert-backend backend n))
-	 (p (point))
+	 (p (egg-bunsetsu-start-point (point)))
 	 (last (egg-get-bunsetsu-last (point)))
 	 new prev-b next-b)
     (if (or (null reconv-backend)
 	    (null (setq new (egg-start-conversion reconv-backend source nil))))
 	(ding)
+      (goto-char p)
       (delete-region p (egg-next-bunsetsu-point p))
       (setq next-b (egg-get-bunsetsu-info (point)))
       (if (and (equal (egg-get-backend p) backend)

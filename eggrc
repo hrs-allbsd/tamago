@@ -1,4 +1,4 @@
-;;; eggrc --- EGG Input Method Startup File -*- emacs-lisp -*-
+;;; eggrc --- EGG Input Method Startup File -*- mode: emacs-lisp; lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999, 2000 Free Software Foundation, Inc
 

@@ -1,4 +1,4 @@
-;;; its-keydef.el
+;;; its-keydef.el -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999, 2000 PFU LIMITED
 
@@ -35,7 +35,7 @@
 
 
 (eval-when-compile
-  (require 'cl))
+  (require 'cl-lib))
 
 (defvar its-zhuyin nil)
 (make-variable-buffer-local 'its-zhuyin)

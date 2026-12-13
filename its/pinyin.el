@@ -1,4 +1,4 @@
-;;; its/pinyin.el --- Pinyin Input in Egg Input Method Architecture
+;;; its/pinyin.el --- Pinyin Input in Egg Input Method Architecture -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999,2000 PFU LIMITED
 
@@ -32,9 +32,9 @@
 
 (eval-when-compile
   (require 'its)
-  (require 'cl))
+  (require 'cl-lib))
 
-(eval-when (compile)
+(cl-eval-when (compile)
   (defconst its-compaction-enable t))
 
 (defvar its-pinyin-cn-enable-quanjioao-alphabet

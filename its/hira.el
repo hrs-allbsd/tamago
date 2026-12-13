@@ -1,4 +1,4 @@
-;;; its/hira.el --- Hiragana Input in Egg Input Method Architecture
+;;; its/hira.el --- Hiragana Input in Egg Input Method Architecture -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999, 2000 Free Software Foundation, Inc
 
@@ -33,9 +33,9 @@
 
 (eval-when-compile
   (require 'its)
-  (require 'cl))
+  (require 'cl-lib))
 
-(eval-when (compile)
+(cl-eval-when (compile)
   (defconst its-compaction-enable t))
 
 (defgroup hira nil

@@ -1,4 +1,4 @@
-;;; its/bixing.el --- Bixing (stroke) Input in Egg Input Method Architecture
+;;; its/bixing.el --- Bixing (stroke) Input in Egg Input Method Architecture -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999,2000 PFU LIMITED
 
@@ -33,7 +33,7 @@
 
 (eval-when-compile
   (require 'its)
-  (require 'cl))
+  (require 'cl-lib))
 
 (defvar its-qianma-enable-quanjioao-alphabet
   (if (boundp 'its-enable-fullwidth-alphabet)

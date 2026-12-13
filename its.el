@@ -1,4 +1,4 @@
-;;; its.el --- Input Translation System AKA "ITS(uDekirunDa!)"
+;;; its.el --- Input Translation System AKA "ITS(uDekirunDa!)" -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999,2000 PFU LIMITED
 
@@ -31,8 +31,7 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'cl))
+(require 'cl-lib)
 
 (require 'egg-edep)
 
@@ -725,7 +724,7 @@ This variable override `its-delete-by-keystroke'."
   (if (null type)
       `(let ((hash (intern (its-concat ,@name) its-compaction-hash-table)))
 	 (if (null (boundp hash))
-	     (car (set hash (list* (its-compaction-new-node) ,parent ,lr)))
+	     (car (set hash (cl-list* (its-compaction-new-node) ,parent ,lr)))
 	   (setq hash (symbol-value hash))
 	   (if (consp (cdr hash))
 	       (setcdr hash (its-compaction-set-lr

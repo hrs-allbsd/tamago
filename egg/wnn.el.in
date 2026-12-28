@@ -1210,7 +1210,12 @@ Return the list of bunsetsu."
 ;;
 (defun wnn-comm-sentinel (proc reason)	; assume it is close
   (let ((inhibit-quit t))
-    (kill-buffer (process-buffer proc))
+    ;; JS_CLOSE sends a final result immediately before closing.  Do
+    ;; not switch the decoder to another buffer by killing its input.
+    (let ((buf (process-buffer proc))
+          (slot (assq proc comm--active-calls)))
+      (when (buffer-live-p buf)
+        (if slot (setcdr slot buf) (kill-buffer buf))))
     ;; delete env from the list.
     (setq wnn-environments
 	  (delq nil (mapcar (lambda (env)

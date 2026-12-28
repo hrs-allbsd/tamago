@@ -751,13 +751,25 @@ V: Fixed length string (0x00 terminated).  This takes 2 args (data length)."
 
 (defvar comm-accept-timeout nil)
 
+(defun comm--wait-output (proc caller)
+  "Wait for more bytes from PROC, or signal an EGG error for CALLER."
+  (let* ((input (current-buffer))
+         (end (point-max))
+         (received (accept-process-output proc comm-accept-timeout)))
+    ;; A sentinel can change the current buffer during the wait.
+    (unless (and (eq input (current-buffer)) (eq input (process-buffer proc)))
+      (egg-error "backend input buffer lost (%s)" caller))
+    (when (and (not received) (<= (point-max) end))
+      (if (process-live-p proc)
+          (egg-error "backend timeout (%s)" caller)
+        (egg-error "backend closed before complete reply (%s)" caller)))))
+
 ;; Assume PROC is bound to the process of current buffer
 ;; Do not move the point, leave it where it was.
 (defmacro comm-accept-process-output ()
   `(let ((p (point)))
      (with-local-quit
-       (if (null (accept-process-output proc comm-accept-timeout))
-	   (egg-error "backend timeout (comm-accept-process-output)"))
+       (comm--wait-output proc 'comm-accept-process-output)
        (goto-char p))))
 
 (defmacro comm-require-process-output (n)
@@ -769,8 +781,7 @@ V: Fixed length string (0x00 terminated).  This takes 2 args (data length)."
 	(r (+ (point) n)))
     (with-local-quit
       (while (< (point-max) r)
-	(if (null (accept-process-output proc comm-accept-timeout))
-	    (egg-error "backend timeout (comm-wait-for-space)"))
+	(comm--wait-output proc 'comm-wait-for-space)
 	(goto-char p)))))
 
 (defmacro comm-following+forward-char ()
@@ -887,6 +898,12 @@ See `comm-format' for FORMAT."
 	(error "comm-unpack %s: arguments mismatch" format))
     result))
 
+;; An Emacs process sentinel can run inside accept-process-output, after
+;; the last packet arrived but before the caller decoded it.  Keep one
+;; cleanup slot per process until the outermost RPC unwinds.
+(defvar comm--active-calls nil
+  "Alist of (PROCESS . BUFFER-TO-KILL) for active calls.")
+
 (defmacro comm-call-with-proc (proc vlist send-expr &rest receive-exprs)
   (let ((euc-select
 	 (and (eq (car-safe (car vlist)) 'zhuyin)
@@ -896,13 +913,21 @@ See `comm-format' for FORMAT."
 	  ,@vlist)
      (if (and (memq (process-status proc) '(open run))
 	      (buffer-live-p buffer))
-	 (with-current-buffer buffer
-	   (let ,euc-select
-	     (erase-buffer)
-	     ,send-expr
-	     (goto-char (point-max))
-	     (process-send-region proc (point-min) (point-max))
-	     ,@receive-exprs))
+	 (let* ((comm--slot (unless (assq proc comm--active-calls)
+                              (cons proc nil)))
+                (comm--active-calls (if comm--slot
+                                        (cons comm--slot comm--active-calls)
+                                      comm--active-calls)))
+           (unwind-protect
+               (with-current-buffer buffer
+                 (let ,euc-select
+                   (erase-buffer)
+                   ,send-expr
+                   (goto-char (point-max))
+                   (process-send-region proc (point-min) (point-max))
+                   ,@receive-exprs))
+             (when (buffer-live-p (cdr comm--slot))
+               (kill-buffer (cdr comm--slot)))))
        (egg-error "process %s was killed" proc)))))
 
 (defmacro comm-call-with-proc-1 (proc vlist send-expr &rest receive-exprs)
